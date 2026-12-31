@@ -140,6 +140,18 @@ const Order = {
     return wrapOrderDoc(found);
   },
 
+  async findOneAndUpdate(filter, update, options) {
+    if (mongoose.connection.readyState === 1) {
+      return MongooseOrder.findOneAndUpdate(filter, update, options);
+    }
+    const order = memoryOrders.find(row =>
+      Object.entries(filter).every(([key, value]) => String(row[key]) === String(value))
+    );
+    if (!order) return null;
+    Object.assign(order, update.$set, { updatedAt: new Date() });
+    return wrapOrderDoc(order);
+  },
+
   async findOne(query) {
     if (mongoose.connection.readyState === 1) {
       return MongooseOrder.findOne(query);

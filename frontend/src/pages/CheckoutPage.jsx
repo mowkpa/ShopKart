@@ -151,23 +151,8 @@ const CheckoutPage = () => {
         });
         razorpayModal.open();
       } else {
-        // Test Sandbox Fallback (if browser blocks external checkout script or running offline test)
-        const mockVerify = await api.post('/orders/verify-payment', {
-          orderId,
-          razorpayOrderId,
-          razorpayPaymentId: `pay_test_${Date.now()}`,
-          razorpaySignature: 'mock_verified_signature_shopkart',
-        });
-
-        if (mockVerify.data.success) {
-          clearCart();
-          navigate('/orders', {
-            state: {
-              message:
-                '🎉 Test payment verified successfully! Your order has been placed.',
-            },
-          });
-        }
+        setApiError('Checkout could not load. No payment was confirmed.');
+        setSubmitting(false);
       }
     } catch (err) {
       console.error('Checkout error:', err);
@@ -393,7 +378,7 @@ const CheckoutPage = () => {
           <div className="summary-guarantees">
             <div className="guarantee-item">
               <ShieldCheck size={16} color="#16a34a" />
-              <span>Razorpay Test Sandbox Simulation</span>
+              <span>Razorpay Checkout</span>
             </div>
           </div>
         </div>

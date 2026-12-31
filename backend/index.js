@@ -5,6 +5,9 @@ const cookieParser = require('cookie-parser');
 const dotenv = require('dotenv');
 
 dotenv.config();
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.trim().length < 32) {
+  throw new Error('Set JWT_SECRET to at least 32 random characters');
+}
 
 const customerRoutes = require('./routes/customer.routes');
 const productRoutes = require('./routes/product.routes');
@@ -70,9 +73,9 @@ const startServer = async () => {
 
   try {
     await mongoose.connect(primaryUri, { serverSelectionTimeoutMS: 2000 });
-    console.log(`[ShopKart DB] Connected to MongoDB: ${primaryUri}`);
+    console.log(`[ShopKart DB] Connected to MongoDB`);
   } catch (err) {
-    console.warn(`[ShopKart DB] MongoDB server not reachable at ${primaryUri}.`);
+    console.warn(`[ShopKart DB] MongoDB server not reachable.`);
     console.log(
       '[ShopKart DB] Running with In-Memory fallback store. Set MONGODB_URI in .env to connect to MongoDB Atlas.'
     );

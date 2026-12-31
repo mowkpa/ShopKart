@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const generateTokenAndSetCookie = (res, customerId) => {
   const token = jwt.sign(
     { id: customerId },
-    process.env.JWT_SECRET || 'shopkart_fallback_secret_key',
+    process.env.JWT_SECRET,
     { expiresIn: '7d' }
   );
 

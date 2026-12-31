@@ -1,3 +1,7 @@
+if (process.env.NODE_ENV !== 'test' || !process.env.RAZORPAY_KEY_SECRET) {
+  throw new Error('Use NODE_ENV=test with a temporary local signing secret.');
+}
+
 // Comprehensive Integration Test Suite for ShopKart (Labs 01 - 06)
 const http = require('http');
 
@@ -228,15 +232,19 @@ async function runComprehensiveTests() {
   const { orderId, razorpayOrderId } = validOrderRes.body;
 
   // 3. Payment Verification with test signature
-  const verifyRes = await makeRequest('/orders/verify-payment', {
+  const crypto = require('node:crypto');
+  const razorpayPaymentId = 'pay_test_' + Date.now();
+  const sign = id => crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+    .update(id + '|' + razorpayPaymentId).digest('hex');
+  const verify = (id, signature) => makeRequest('/orders/verify-payment', {
     method: 'POST',
-    body: {
-      orderId,
-      razorpayOrderId,
-      razorpayPaymentId: 'pay_test_' + Date.now(),
-      razorpaySignature: 'mock_verified_signature_shopkart',
-    },
+    body: { orderId, razorpayOrderId: id, razorpayPaymentId, razorpaySignature: signature },
   });
+  const assert = require('node:assert/strict');
+  assert.equal((await verify(razorpayOrderId, 'mock_verified_signature_shopkart')).status, 400);
+  assert.equal((await verify('another_order', sign('another_order'))).status, 400);
+  const verifyRes = await verify(razorpayOrderId, sign(razorpayOrderId));
+  assert.equal((await verify(razorpayOrderId, sign(razorpayOrderId))).status, 409);
   console.log(`  ✓ Verify payment & mark order PLACED: status=${verifyRes.status}, orderStatus="${verifyRes.body.order?.status}", paymentStatus="${verifyRes.body.order?.paymentStatus}"`);
   if (verifyRes.status !== 200 || verifyRes.body.order?.status !== 'PLACED') throw new Error('Payment verification failed');
 

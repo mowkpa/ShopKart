@@ -165,27 +165,18 @@ const verifyPayment = async (req, res) => {
       });
     }
 
-    // Verify HMAC SHA256 Signature
-    const isValid = verifyRazorpaySignature(
-      razorpayOrderId,
-      razorpayPaymentId,
-      razorpaySignature
-    );
-
-    if (!isValid) {
-      order.paymentStatus = 'FAILED';
-      await order.save();
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid payment signature. Payment verification failed.',
-      });
+    if (order.razorpayOrderId !== razorpayOrderId ||
+        !verifyRazorpaySignature(order.razorpayOrderId, razorpayPaymentId, razorpaySignature)) {
+      return res.status(400).json({ success: false, message: 'Invalid payment signature.' });
     }
 
-    // Mark Order as Paid and Placed
-    order.paymentStatus = 'PAID';
-    order.status = 'PLACED';
-    order.razorpayPaymentId = razorpayPaymentId;
-    await order.save();
+    // Only one valid callback can claim a pending order and apply its side effects.
+    const paid = await Order.findOneAndUpdate(
+      { _id: order._id, user: customerId, paymentStatus: 'PENDING', razorpayOrderId },
+      { $set: { paymentStatus: 'PAID', status: 'PLACED', razorpayPaymentId } },
+      { new: true }
+    );
+    if (!paid) return res.status(409).json({ success: false, message: 'Order already processed.' });
 
     // Deduct stock for each purchased item
     for (const item of order.items) {
@@ -206,7 +197,7 @@ const verifyPayment = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: 'Payment verified successfully! Order is placed.',
-      order,
+      order: paid,
     });
   } catch (error) {
     return res.status(500).json({

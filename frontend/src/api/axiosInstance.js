@@ -1,3 +1,4 @@
+import { demo, guestApi } from './guest';
 import axios from 'axios';
 
 // Create Axios instance configured for ShopKart API
@@ -10,4 +11,4 @@ const api = axios.create({
   },
 });
 
-export default api;
+export default demo ? guestApi : api;

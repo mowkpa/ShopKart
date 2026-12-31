@@ -1,3 +1,4 @@
+import { demo, resetGuest } from '../api/guest';
 import React from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -121,12 +122,12 @@ const Navbar = () => {
                 <span>{customer.fullName}</span>
               </div>
               <button
-                onClick={handleLogout}
+                onClick={demo ? resetGuest : handleLogout}
                 className="btn btn-danger-outline btn-sm"
-                title="Log out of ShopKart"
+                title={demo ? "Reset guest demo" : "Log out of ShopKart"}
               >
                 <LogOut size={16} />
-                <span>Logout</span>
+                <span>{demo ? 'Reset demo' : 'Logout'}</span>
               </button>
             </>
           ) : (

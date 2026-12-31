@@ -1,3 +1,4 @@
+import { demo } from './api/guest';
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
@@ -22,18 +23,21 @@ function App() {
         <CartProvider>
           <div className="app-container">
             <Navbar />
+            {demo && <div style={{background:'#132652',color:'white',textAlign:'center',padding:'10px'}}>
+              Guest demo · Sample data in this tab only · Simulated checkout · No real payments
+            </div>}
             <main className="main-content">
               <Routes>
                 {/* Public Authentication Routes (Lab 01 & 02) */}
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/login" element={demo ? <Navigate to="/products" replace /> : <LoginPage /> } />
+                <Route path="/register" element={demo ? <Navigate to="/products" replace /> : <RegisterPage /> } />
 
                 {/* Protected Routes (Labs 01 – 06) */}
                 <Route
                   path="/home"
                   element={
                     <ProtectedRoute>
-                      <HomePage />
+                      {demo ? <Navigate to="/products" replace /> : <HomePage />}
                     </ProtectedRoute>
                   }
                 />

@@ -8,6 +8,10 @@ React · Express · MongoDB · Razorpay
 
 ![ShopKart account home with catalog, wishlist, cart and order shortcuts](docs/shopkart.png)
 
+## Public guest demo
+
+Vercel builds the frontend with `VITE_GUEST_DEMO=true` using the [guest adapter](frontend/src/api/guest.js). It keeps sample carts, favorites and simulated orders in the current tab. No credentials, addresses or card details are collected. Select Reset demo to start over. The architecture and payment checks below describe the full local application.
+
 ## Architecture
 
 ```mermaid

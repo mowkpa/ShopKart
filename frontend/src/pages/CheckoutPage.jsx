@@ -1,3 +1,4 @@
+import { demo } from '../api/guest';
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api/axiosInstance';
@@ -74,6 +75,12 @@ const CheckoutPage = () => {
     e.preventDefault();
     setApiError('');
 
+    if (demo) {
+      await api.post('/orders/simulate');
+      clearCart();
+      navigate('/orders');
+      return;
+    }
     if (!validateForm()) return;
     if (cart.length === 0) {
       setApiError('Your cart is empty. Add products before checking out.');
@@ -192,7 +199,7 @@ const CheckoutPage = () => {
       <div className="catalog-header">
         <h1 className="catalog-title">Checkout & Shipping</h1>
         <p className="catalog-subtitle">
-          Provide your delivery details to complete your order with Razorpay test payment.
+          {demo ? 'Preview an order using a sample address. Nothing is charged or shipped.' : 'Provide your delivery details to complete your order with Razorpay test payment.'}
         </p>
       </div>
 
@@ -211,6 +218,7 @@ const CheckoutPage = () => {
           </h2>
 
           <form onSubmit={handleCheckout}>
+            {demo ? <p>Demo Guest · Example Street · Bengaluru, Karnataka 560001</p> : <>
             <div className="form-group">
               <label className="form-label" htmlFor="fullName">
                 Full Name *
@@ -321,6 +329,7 @@ const CheckoutPage = () => {
               </div>
             </div>
 
+            </>}
             <button
               type="submit"
               className="btn btn-primary btn-block"
@@ -329,7 +338,7 @@ const CheckoutPage = () => {
             >
               <CreditCard size={18} />
               <span>
-                {submitting
+                {demo ? 'Simulate order' : submitting
                   ? 'Initiating Razorpay...'
                   : `Pay ₹${subtotal.toLocaleString('en-IN')} & Place Order`}
               </span>
@@ -378,7 +387,7 @@ const CheckoutPage = () => {
           <div className="summary-guarantees">
             <div className="guarantee-item">
               <ShieldCheck size={16} color="#16a34a" />
-              <span>Razorpay Checkout</span>
+              <span>{demo ? 'Simulated checkout' : 'Razorpay Checkout'}</span>
             </div>
           </div>
         </div>

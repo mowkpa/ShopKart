@@ -21,7 +21,7 @@ const CartPage = () => {
       <div className="state-container">
         <div className="spinner"></div>
         <div className="state-title">Loading your cart...</div>
-        <div className="state-message">Syncing latest quantities and prices from server.</div>
+        <div className="state-message">Checking cart items and prices.</div>
       </div>
     );
   }
@@ -67,7 +67,9 @@ const CartPage = () => {
                     src={product.image}
                     alt={product.name}
                     onError={(e) => {
-                      e.target.src =
+                      if (e.target.dataset.fallback) return;
+            e.target.dataset.fallback = 'true';
+            e.target.src =
                         'https://images.unsplash.com/photo-1560343090-f0409e92791a?w=600&auto=format&fit=crop&q=80';
                     }}
                   />
@@ -184,7 +186,7 @@ const CartPage = () => {
           <div className="summary-guarantees">
             <div className="guarantee-item">
               <ShieldCheck size={16} color="#16a34a" />
-              <span>Razorpay 256-bit Secure Checkout</span>
+              <span>Review items before checkout</span>
             </div>
             <div className="guarantee-item">
               <Truck size={16} color="#2563eb" />

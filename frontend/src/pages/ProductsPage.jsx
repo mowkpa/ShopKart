@@ -39,7 +39,7 @@ const ProductsPage = () => {
       }
     } catch (err) {
       console.error('Error fetching products:', err);
-      setError('Failed to load products from server. Please check your backend connection.');
+      setError('Unable to load products. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -64,7 +64,7 @@ const ProductsPage = () => {
       <div className="catalog-header">
         <h1 className="catalog-title">Explore Catalog</h1>
         <p className="catalog-subtitle">
-          Dynamic catalog loaded directly from MongoDB with search and filtering.
+          Search products or filter by category.
         </p>
       </div>
 
@@ -103,7 +103,7 @@ const ProductsPage = () => {
           <div className="spinner"></div>
           <div className="state-title">Loading products...</div>
           <div className="state-message">
-            Fetching product data from Express API and MongoDB.
+            Loading the catalog.
           </div>
         </div>
       )}

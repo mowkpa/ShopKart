@@ -134,7 +134,9 @@ const ProductDetailsPage = () => {
             alt={product.name}
             className="details-image"
             onError={(e) => {
-              e.target.src =
+              if (e.target.dataset.fallback) return;
+            e.target.dataset.fallback = 'true';
+            e.target.src =
                 'https://images.unsplash.com/photo-1560343090-f0409e92791a?w=600&auto=format&fit=crop&q=80';
             }}
           />

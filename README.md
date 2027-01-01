@@ -2,7 +2,7 @@
 
 Browse products, save favorites, update cart quantities and try checkout with Razorpay test credentials. Each order keeps a snapshot of the items purchased. The screenshot shows the home page of a local demo account.
 
-[Local setup](#local-setup) · [Tests](#tests)
+[Live guest demo · simulated checkout](https://shopkart-mowkpa.vercel.app/) · [Local setup](#local-setup) · [Tests](#tests)
 
 React · Express · MongoDB · Razorpay
 
